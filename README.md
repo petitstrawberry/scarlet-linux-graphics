@@ -29,7 +29,8 @@ indexes for both dependency installation and corresponding source collection.
 Install paths are Linux ABI paths, rooted at `/systems/linux-aarch64` when
 viewed from Scarlet. The ICD and `libsws_client_c.so` are in
 `/usr/lib/aarch64-linux-gnu`, the standard ICD JSON in
-`/usr/share/vulkan/icd.d`, private Mesa in `/opt/sgfx-zink`, and private SDL in
+`/usr/share/vulkan/icd.d`, the SGFX VirGL plugin that the ICD loads in
+`/usr/lib/sgfx`, private Mesa in `/opt/sgfx-zink`, and private SDL in
 `/opt/sgfx-sdl`. Debian-owned Mesa/SDL files are not overwritten. The runtime
 depends on glibc and Wayland libraries; it is not a universal musl/glibc binary.
 
@@ -53,6 +54,22 @@ variables. Without arguments it runs the renderer/error/readback/window probe.
 The legacy `/opt/sgfx-vulkan-tests/zink-window-run` entry point is retained for
 the existing OpenTTD launcher. No global environment or desktop service is
 changed. A successful dependency-loader check is not evidence of GPU execution.
+
+`scarlet-qemu-gl` starts QEMU the same way, with the GL version overrides that
+GTK and virglrenderer need, so that a guest's virgl reaches the GPU:
+
+```sh
+abi-run linux-aarch64 /bin/sh /usr/local/bin/scarlet-qemu-gl \
+    qemu-system-aarch64 -machine virt,gic-version=3 -cpu host -accel kvm \
+    -device virtio-gpu-gl-pci -display gtk,gl=on ...
+```
+
+It needs the SGFX and Mesa revisions that support it. See "QEMU virtio-gpu-gl
+through Zink" in SGFX's `docs/vulkan-sgfx.md` for what works and for the setting
+an Xorg guest needs.
+
+The window, EGL and Vulkan probes come from the `probes` source, a Scarlet
+revision that still has them.
 
 The original OpenTTD validation used AArch64 QEMU/VirGL on Scarlet. Real hardware
 and full Vulkan conformance are not established. The OpenTTD fullscreen viewport

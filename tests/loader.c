@@ -6,6 +6,7 @@ int main(void)
     const struct { const char *library; const char *symbol; } checks[] = {
         {"libvulkan.so.1", "vkGetInstanceProcAddr"},
         {"libvulkan_sgfx.so", "vk_icdGetInstanceProcAddr"},
+        {"/usr/lib/sgfx/libsgfx_scarlet_virgl.so", "sgfx_backend_get_api_v2"},
         {"libEGL_mesa.so.0", "__egl_Main"},
         {"libSDL2-2.0.so.0", "SDL_GL_CreateContext"}
     };

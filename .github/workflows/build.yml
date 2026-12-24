@@ -13,6 +13,7 @@ jobs:
       - run: |
           for script in producer/*.sh tests/*.sh; do bash -n "$script"; done
           sh -n runtime/scarlet-gl
+          sh -n runtime/scarlet-qemu-gl
           python3 -m py_compile producer/*.py
           python3 -m json.tool producer/sources.lock.json >/dev/null
   build:

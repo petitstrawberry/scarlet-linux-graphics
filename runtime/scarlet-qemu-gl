@@ -1,0 +1,19 @@
+#!/bin/sh
+# Run QEMU (or another virglrenderer host) on Zink and the SGFX Vulkan ICD.
+#
+#   scarlet-qemu-gl qemu-system-aarch64 -device virtio-gpu-gl-pci -display gtk,gl=on ...
+#
+# GTK and virglrenderer ask for a desktop GL 3.2 context, while Zink reports 2.1
+# on SGFX: there is no stencil, 3D texture or multisample support yet. The
+# override only affects this process. Guests see what virglrenderer finds by
+# probing, so they get GL 2.1 and no feature SGFX lacks.
+#
+# Do not claim 3.3: virglrenderer then assumes dual-source blending. Texture
+# barriers are hidden because SGFX cannot sample the current render target.
+set -eu
+# QEMU's GTK display does not need the private SDL build.
+export SGFX_SDL_RUNTIME="${SGFX_SDL_RUNTIME:-/nonexistent}"
+exec /bin/sh "${SCARLET_GL:-/usr/local/bin/scarlet-gl}" env \
+    MESA_GL_VERSION_OVERRIDE=3.2 MESA_GLSL_VERSION_OVERRIDE=330 \
+    MESA_EXTENSION_OVERRIDE="+GL_ARB_ES3_compatibility -GL_ARB_texture_barrier -GL_NV_texture_barrier" \
+    "$@"
