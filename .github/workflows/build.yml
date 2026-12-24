@@ -24,9 +24,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash producer/build_container.sh
+      # upload-artifact drops file modes and hidden files, so upload one archive.
+      - run: tar -C artifacts -cf linux-graphics-aarch64-glibc.tar runtime sources source-files.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: linux-graphics-aarch64-glibc
-          path: artifacts/
+          path: linux-graphics-aarch64-glibc.tar
           if-no-files-found: error
           compression-level: 0
