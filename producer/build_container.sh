@@ -14,7 +14,8 @@ docker build --platform linux/arm64 --target runtime --build-arg GRAPHICS_REVISI
     --iidfile "$stage/runtime.id" -f "$root/producer/Dockerfile" "$root"
 docker run --rm --network none --platform linux/arm64 "$(cat "$stage/runtime.id")" \
     sh /usr/share/scarlet/smoke_graphics.sh
+# type=local can hang forever on a tree with this many files (moby/buildkit#2950).
 docker build --platform linux/arm64 --target export --build-arg GRAPHICS_REVISION="$revision" --build-arg GRAPHICS_CACHE_ID="$input_key" \
     --build-arg "BUILD_JOBS=${BUILD_JOBS:-4}" \
-    --output "type=local,dest=$output" -f "$root/producer/Dockerfile" "$root"
+    --output type=tar,dest=- -f "$root/producer/Dockerfile" "$root" | tar --no-same-owner -xpf - -C "$output"
 echo "Exported runtime and sources: $output"

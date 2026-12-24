@@ -21,8 +21,9 @@ bash producer/build_container.sh
 ```
 
 This builds and checks the minimal runtime image, then exports both directories
-under `artifacts/`. GitHub's manual workflow produces a build artifact only;
-it does not publish releases. The Debian bundle producer consumes this repo as
+under `artifacts/`. GitHub's manual workflow produces a build artifact only,
+with both directories in `linux-graphics-aarch64-glibc.tar`; it does not publish
+releases. The Debian bundle producer consumes this repo as
 a revision-pinned additional build context, using Debian stages and signed APT
 indexes for both dependency installation and corresponding source collection.
 
