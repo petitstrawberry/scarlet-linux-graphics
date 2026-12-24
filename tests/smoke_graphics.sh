@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 test -s /usr/share/vulkan/icd.d/sgfx.json
+test -s /usr/lib/sgfx/scarlet-virgl.sgfx-driver
 test -s /usr/share/doc/scarlet-linux-graphics/manifest.json
 test -s /opt/sgfx-zink/share/glvnd/egl_vendor.d/50_mesa.json
 test -x /opt/sgfx-vulkan-tests/zink-window

@@ -16,6 +16,8 @@ cp -a "$producer_root/producer" "$producer_root/runtime" "$producer_root/tests" 
 python3 "$producer_root/producer/fetch_sources.py" "$work/inputs" "$output/sources"
 sgfx="$work/inputs/sgfx"
 scarlet="$work/inputs/scarlet"
+# Scarlet no longer has the Vulkan and Zink probes, so they come from an older revision.
+probes="$work/inputs/probes"
 mesa="$work/inputs/mesa"
 sdl="$work/inputs/sdl"
 target=aarch64-unknown-linux-gnu
@@ -37,19 +39,24 @@ cargo vendor --locked --versioned-dirs --manifest-path "$sdk" "$output/sources/c
     > "$output/sources/cargo-vendor-sws-config.toml"
 
 export LD_LIBRARY_PATH="$CARGO_TARGET_DIR/$target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-export RUSTFLAGS="-Lnative=$CARGO_TARGET_DIR/$target/release"
+# The ICD and the plugin each contain SGFX, so only their C entry points may be visible.
+export RUSTFLAGS="-Lnative=$CARGO_TARGET_DIR/$target/release -Zdefault-visibility=hidden"
 export CARGO_TARGET_DIR="$work/target-sgfx"
 cd "$sgfx"
 cargo test --locked --release --target "$target" -p vulkan-sgfx --lib \
     --no-default-features --features scarlet-wsi
 cargo build --locked --release --target "$target" -p vulkan-sgfx --lib \
     --no-default-features --features scarlet-wsi
+cargo build --locked --release --target "$target" -p sgfx-backend-scarlet-virgl-plugin --lib
 cargo vendor --locked --versioned-dirs "$output/sources/cargo-vendor-sgfx" \
     > "$output/sources/cargo-vendor-sgfx-config.toml"
 library="$output/runtime/usr/lib/aarch64-linux-gnu"
-mkdir -p "$library" "$output/runtime/usr/share/vulkan/icd.d"
+drivers="$output/runtime/usr/lib/sgfx"
+mkdir -p "$library" "$drivers" "$output/runtime/usr/share/vulkan/icd.d"
 install -m 755 "$work/target-sws/$target/release/libsws_client_c.so" "$library/"
 install -m 755 "$work/target-sgfx/$target/release/libvulkan_sgfx.so" "$library/"
+install -m 755 "$work/target-sgfx/$target/release/libsgfx_scarlet_virgl.so" "$drivers/"
+sh "$sgfx/platforms/scarlet/install-config.sh" "$drivers"
 install -m 644 "$scarlet/tools/graphics/vulkan/sgfx.json" "$output/runtime/usr/share/vulkan/icd.d/"
 
 meson_arguments=()
@@ -75,10 +82,10 @@ mkdir -p "$tests" "$output/runtime/usr/local/bin" "$output/runtime/usr/libexec" 
 install -m 755 "$producer_root/runtime/scarlet-gl" "$producer_root/runtime/scarlet-qemu-gl" "$output/runtime/usr/local/bin/"
 # Preserve the entry point used by the existing OpenTTD launcher.
 ln -s /usr/local/bin/scarlet-gl "$tests/zink-window-run"
-cc -O2 -Wall -Wextra -Werror "$scarlet/guest_tests/linux_zink/window.c" \
+cc -O2 -Wall -Wextra -Werror "$probes/guest_tests/linux_zink/window.c" \
     $(pkg-config --cflags --libs sdl2) -lGL -o "$tests/zink-window"
-cc -O2 -Wall -Wextra -Werror "$scarlet/guest_tests/linux_zink/egl.c" -lEGL -o "$tests/zink-egl"
-cc -O2 -Wall -Wextra -Werror "$scarlet/guest_tests/linux_vulkan/offscreen.c" -ldl -o "$tests/vulkan-offscreen"
+cc -O2 -Wall -Wextra -Werror "$probes/guest_tests/linux_zink/egl.c" -lEGL -o "$tests/zink-egl"
+cc -O2 -Wall -Wextra -Werror "$probes/guest_tests/linux_vulkan/offscreen.c" -ldl -o "$tests/vulkan-offscreen"
 cc -O2 -Wall -Wextra -Werror "$producer_root/tests/loader.c" -ldl \
     -o "$output/runtime/usr/libexec/scarlet-graphics-loader-check"
 install -m 755 "$producer_root/tests/smoke_graphics.sh" "$output/runtime/usr/share/scarlet/"

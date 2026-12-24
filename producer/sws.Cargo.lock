@@ -33,8 +33,10 @@ dependencies = [
 name = "sws-client-c"
 version = "1.0.0"
 dependencies = [
+ "scarlet-os",
  "scarlet-sys",
  "sws-client",
+ "sws-protocol",
 ]
 
 [[package]]
