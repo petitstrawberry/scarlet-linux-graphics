@@ -72,7 +72,7 @@ DESTDIR="$output/runtime" cmake --install "$work/sdl-build"
 
 tests="$output/runtime/opt/sgfx-vulkan-tests"
 mkdir -p "$tests" "$output/runtime/usr/local/bin" "$output/runtime/usr/libexec" "$output/runtime/usr/share/scarlet"
-install -m 755 "$producer_root/runtime/scarlet-gl" "$output/runtime/usr/local/bin/"
+install -m 755 "$producer_root/runtime/scarlet-gl" "$producer_root/runtime/scarlet-qemu-gl" "$output/runtime/usr/local/bin/"
 # Preserve the entry point used by the existing OpenTTD launcher.
 ln -s /usr/local/bin/scarlet-gl "$tests/zink-window-run"
 cc -O2 -Wall -Wextra -Werror "$scarlet/guest_tests/linux_zink/window.c" \

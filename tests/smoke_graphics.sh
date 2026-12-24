@@ -5,6 +5,7 @@ test -s /usr/share/doc/scarlet-linux-graphics/manifest.json
 test -s /opt/sgfx-zink/share/glvnd/egl_vendor.d/50_mesa.json
 test -x /opt/sgfx-vulkan-tests/zink-window
 test -x /usr/local/bin/scarlet-gl
+test -x /usr/local/bin/scarlet-qemu-gl
 export LD_LIBRARY_PATH=/opt/sgfx-sdl/lib:/opt/sgfx-zink/lib/aarch64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 /usr/libexec/scarlet-graphics-loader-check
 for directory in /opt/sgfx-sdl/lib /opt/sgfx-zink/lib/aarch64-linux-gnu; do

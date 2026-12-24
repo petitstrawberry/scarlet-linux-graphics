@@ -54,6 +54,19 @@ The legacy `/opt/sgfx-vulkan-tests/zink-window-run` entry point is retained for
 the existing OpenTTD launcher. No global environment or desktop service is
 changed. A successful dependency-loader check is not evidence of GPU execution.
 
+`scarlet-qemu-gl` starts QEMU the same way, with the GL version overrides that
+GTK and virglrenderer need, so that a guest's virgl reaches the GPU:
+
+```sh
+abi-run linux-aarch64 /bin/sh /usr/local/bin/scarlet-qemu-gl \
+    qemu-system-aarch64 -machine virt,gic-version=3 -cpu host -accel kvm \
+    -device virtio-gpu-gl-pci -display gtk,gl=on ...
+```
+
+It needs the SGFX and Mesa revisions that support it. See "QEMU virtio-gpu-gl
+through Zink" in SGFX's `docs/vulkan-sgfx.md` for what works and for the setting
+an Xorg guest needs.
+
 The original OpenTTD validation used AArch64 QEMU/VirGL on Scarlet. Real hardware
 and full Vulkan conformance are not established. The OpenTTD fullscreen viewport
 limitation remains unresolved; use windowed mode. The Debian-built runtime at
