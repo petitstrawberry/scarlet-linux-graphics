@@ -3,7 +3,7 @@
   "target": "aarch64-unknown-linux-gnu",
   "rust_toolchain": "nightly-2025-12-31",
   "sources": {
-    "sgfx": {"url": "https://github.com/petitstrawberry/sgfx.git", "revision": "182083445e8e2506203b3e5ece7f4169a9543485"},
+    "sgfx": {"url": "https://github.com/petitstrawberry/sgfx.git", "revision": "98c0e54a90369672e7330e7cfd47dac346292090"},
     "scarlet": {"url": "https://github.com/petitstrawberry/Scarlet.git", "revision": "244c0867d5dbbf15c9c438b890e4172cb1134285"},
     "probes": {"url": "https://github.com/petitstrawberry/Scarlet.git", "revision": "062e68977387fdeba80d7d6776444278c1723300"},
     "mesa": {"url": "https://github.com/petitstrawberry/mesa.git", "revision": "0ccdc70ea6b0786bce3468033575252a9d239465"},
